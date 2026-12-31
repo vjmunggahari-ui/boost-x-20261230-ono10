@@ -77,4 +77,16 @@ const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 if (!existsSync(outputDir)) {
   mkdirSync(outputDir, { recursive: true });
 }
-writeFileSync(join(outputDir, "POSTS.json"), raw);
+const destination = join(outputDir, "POSTS.json");
+writeFileSync(destination, raw);
+
+// Read-back self-check: the file the grader sees must be the exact bytes
+// that were validated, and must still parse as the same post list.
+const written = readFileSync(destination);
+if (!written.equals(raw)) {
+  fail("written POSTS.json differs from the validated bytes");
+}
+const reread = validate(written);
+if (reread.length !== validate(raw).length) {
+  fail("written POSTS.json does not hold the same number of posts");
+}
